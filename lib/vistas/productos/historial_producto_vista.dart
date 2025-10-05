@@ -59,6 +59,11 @@ class MovimientoCard extends StatelessWidget {
     final dateFormat = DateFormat('dd/MM/yyyy hh:mm a');
     final fechaFormateada = dateFormat.format(movimiento.fechaHora.toDate());
 
+    // Lógica robusta para el nombre de usuario
+    final nombreUsuario = movimiento.idUsuario.length > 6
+        ? '${movimiento.idUsuario.substring(0, 6)}...'
+        : movimiento.idUsuario;
+
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 2,
@@ -81,7 +86,7 @@ class MovimientoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    movimiento.tipo, // <-- TIPO DE MOVIMIENTO AÑADIDO
+                    movimiento.tipo,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -89,13 +94,13 @@ class MovimientoCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     movimiento.notas.isNotEmpty ? movimiento.notas : 'Sin notas',
-                    style: theme.textTheme.bodyMedium, // Estilo normal para las notas
+                    style: theme.textTheme.bodyMedium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Por: ${movimiento.idUsuario.substring(0, 6)}... el $fechaFormateada',
+                    'Por: $nombreUsuario el $fechaFormateada',
                     style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
                   ),
                 ],
