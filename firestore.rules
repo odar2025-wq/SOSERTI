@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Reglas temporales de desarrollo. Permite a cualquiera leer y escribir.
+    // Esto desbloqueará el script de inicialización.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
