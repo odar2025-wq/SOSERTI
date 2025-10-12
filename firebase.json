@@ -1,5 +1,7 @@
 {
   "firestore": {
+    "database": "(default)",
+    "location": "nam5",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
@@ -8,7 +10,7 @@
       "android": {
         "default": {
           "projectId": "sosertiappinventario",
-          "appId": "1:1002027361685:android:ac884ec3cfc44dedcb829c",
+          "appId": "1:1002027361685:android:74f0b93e0f16305dcb829c",
           "fileOutput": "android/app/google-services.json"
         }
       },
@@ -16,11 +18,28 @@
         "lib/firebase_options.dart": {
           "projectId": "sosertiappinventario",
           "configurations": {
-            "android": "1:1002027361685:android:ac884ec3cfc44dedcb829c",
+            "android": "1:1002027361685:android:74f0b93e0f16305dcb829c",
             "web": "1:1002027361685:web:ea52b4e1586fd34ccb829c"
           }
         }
       }
     }
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }

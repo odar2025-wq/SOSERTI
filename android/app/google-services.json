@@ -12,7 +12,12 @@
           "package_name": "com.example.myapp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1002027361685-rq9hb095e4glfju7a4qs45fb3gii5dem.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDx1RuQP_c3ZYGafBGDjetu6ESs7k-Rokk"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1002027361685-rq9hb095e4glfju7a4qs45fb3gii5dem.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1002027361685-6h6aejh5mnsnlvjna3759sevhq07crqr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sosertiAppInventario"
+              }
+            }
+          ]
         }
       }
     },
@@ -31,7 +48,20 @@
           "package_name": "com.example.soserti_app_inventario"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1002027361685-23dkeamv5liciag5dianhkeciu6lhvpd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.soserti_app_inventario",
+            "certificate_hash": "ff3a67b18ab6ad58f18983093adde2e47da92454"
+          }
+        },
+        {
+          "client_id": "1002027361685-rq9hb095e4glfju7a4qs45fb3gii5dem.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDx1RuQP_c3ZYGafBGDjetu6ESs7k-Rokk"
@@ -39,7 +69,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1002027361685-rq9hb095e4glfju7a4qs45fb3gii5dem.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1002027361685-6h6aejh5mnsnlvjna3759sevhq07crqr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sosertiAppInventario"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,34 +1,31 @@
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TemaController with ChangeNotifier {
-  final SharedPreferences prefs;
   ThemeMode _themeMode = ThemeMode.system;
-
-  TemaController(this.prefs) {
-    _loadTheme();
-  }
-
   ThemeMode get themeMode => _themeMode;
 
-  void _loadTheme() {
-    String? theme = prefs.getString('modoTema');
-    switch (theme) {
-      case 'claro':
-        _themeMode = ThemeMode.light;
-        break;
-      case 'oscuro':
-        _themeMode = ThemeMode.dark;
-        break;
-      default:
-        _themeMode = ThemeMode.system;
-    }
+  static const String _themePreferenceKey = 'theme_mode';
+
+  TemaController() {
+    loadTheme();
+  }
+
+  Future<void> loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    final themeIndex = prefs.getInt(_themePreferenceKey) ?? ThemeMode.system.index;
+    _themeMode = ThemeMode.values[themeIndex];
     notifyListeners();
   }
 
-  void setTheme(ThemeMode themeMode) {
-    _themeMode = themeMode;
-    prefs.setString('modoTema', themeMode.toString().split('.').last);
+  Future<void> setTheme(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+
+    _themeMode = mode;
     notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_themePreferenceKey, mode.index);
   }
 }

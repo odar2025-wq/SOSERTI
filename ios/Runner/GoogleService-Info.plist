@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>1002027361685-pndju1r55faetlcpu84p09b492n35qan.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.1002027361685-pndju1r55faetlcpu84p09b492n35qan</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>1002027361685-23dkeamv5liciag5dianhkeciu6lhvpd.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyD831Zd1_qqFE4kzrrTQLtNQ46wgtYT8io</string>
+	<key>GCM_SENDER_ID</key>
+	<string>1002027361685</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.gestionInventariosSoserti</string>
+	<key>PROJECT_ID</key>
+	<string>sosertiappinventario</string>
+	<key>STORAGE_BUCKET</key>
+	<string>sosertiappinventario.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true/>
+	<key>IS_GCM_ENABLED</key>
+	<true/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:1002027361685:ios:c7088ad9034debc6cb829c</string>
+</dict>
+</plist>

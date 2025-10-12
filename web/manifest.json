@@ -1,6 +1,6 @@
 {
-    "name": "myapp",
-    "short_name": "myapp",
+    "name": "gestion_inventarios_soserti",
+    "short_name": "gestion_inventarios_soserti",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

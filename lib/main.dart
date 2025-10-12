@@ -1,36 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
-import 'dart:developer' as developer;
-
-import 'firebase_options.dart';
-import 'config/router.dart';
-import 'servicios/auth_service.dart';
-import 'servicios/firestore_service.dart';
-import 'servicios/theme_provider.dart';
-import 'servicios/datos_iniciales_service.dart';
-import 'proveedores/inventario_provider.dart';
-import 'proveedores/producto_provider.dart';
-import 'config/theme.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:gestion_inventarios_soserti/firebase_options.dart';
+import 'package:gestion_inventarios_soserti/config/router.dart';
+import 'package:gestion_inventarios_soserti/config/theme.dart';
+import 'package:gestion_inventarios_soserti/controladores/auth_controller.dart';
+import 'package:gestion_inventarios_soserti/controladores/producto_controller.dart';
+import 'package:gestion_inventarios_soserti/controladores/tema_controller.dart';
+import 'package:gestion_inventarios_soserti/servicios/auth_service.dart';
+import 'package:gestion_inventarios_soserti/servicios/firestore_service.dart';
+import 'package:gestion_inventarios_soserti/servicios/seed_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  // CORRECCIÓN: Usar el nombre de método correcto
-  try {
-    final datosService = DatosInicialesService();
-    await datosService.anadirDatosInicialesSiEsNecesario();
-  } catch (e, s) {
-    developer.log(
-      'Error al inicializar los datos de prueba',
-      name: 'main',
-      error: e,
-      stackTrace: s,
-    );
-  }
 
   runApp(const MyApp());
 }
@@ -42,31 +27,32 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthService()),
-        Provider(create: (_) => FirestoreService()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProxyProvider<FirestoreService, InventarioProvider>(
-          create: (context) => InventarioProvider(context.read<FirestoreService>()),
-          update: (context, firestoreService, previous) => 
-              previous ?? InventarioProvider(firestoreService),
+        Provider<AuthService>(create: (_) => AuthService()),
+        Provider<SeedService>(create: (_) => SeedService()),
+        ChangeNotifierProvider<AuthController>(
+          create: (context) => AuthController(
+            context.read<AuthService>(),
+            context.read<SeedService>(),
+          ),
         ),
-        ChangeNotifierProxyProvider<FirestoreService, ProductoProvider>(
-          create: (context) => ProductoProvider(context.read<FirestoreService>()),
-          update: (context, firestoreService, previous) =>
-              previous ?? ProductoProvider(firestoreService),
+        Provider<FirestoreService>(create: (_) => FirestoreService()),
+        ChangeNotifierProvider<ProductoController>(
+          create: (context) => ProductoController(context.read<FirestoreService>()),
         ),
+        ChangeNotifierProvider<TemaController>(create: (_) => TemaController()),
       ],
       child: Builder(
         builder: (context) {
-          final router = createRouter(context);
-          final themeProvider = Provider.of<ThemeProvider>(context);
+          final authController = context.watch<AuthController>();
+          final temaController = context.watch<TemaController>();
+          final appRouter = createRouter(authController);
 
           return MaterialApp.router(
-            title: 'SOSERTI Inventario',
+            title: 'Gestión de Inventarios SOSERTI',
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
-            themeMode: themeProvider.themeMode,
-            routerConfig: router,
+            themeMode: temaController.themeMode, 
+            routerConfig: appRouter,
             debugShowCheckedModeBanner: false,
           );
         },

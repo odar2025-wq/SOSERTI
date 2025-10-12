@@ -1,86 +1,91 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
+import 'package:gestion_inventarios_soserti/controladores/auth_controller.dart';
+import 'package:gestion_inventarios_soserti/vistas/auth/auth_gate.dart';
+import 'package:gestion_inventarios_soserti/vistas/auth/login_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/home/main_scaffold.dart';
+import 'package:gestion_inventarios_soserti/vistas/home/panel_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/movimientos/movimientos_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/productos/productos_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/ia/asistente_ia_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/productos/producto_detalle_vista.dart';
+import 'package:gestion_inventarios_soserti/vistas/splash_vista.dart';
 
-import '../servicios/auth_service.dart';
-import '../vistas/scaffold_con_navbar.dart';
-import '../vistas/login_vista.dart';
-import '../vistas/catalogo_vista.dart';
-import '../vistas/perfil_vista.dart';
-import '../vistas/inventario_vista.dart';
-import '../vistas/productos/add_edit_producto_vista.dart';
-import '../vistas/productos/historial_producto_vista.dart';
-
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
-final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>();
-
-GoRouter createRouter(BuildContext context) {
-  final authService = Provider.of<AuthService>(context, listen: false);
-
+GoRouter createRouter(AuthController authController) {
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
-    initialLocation: '/inventario', // CORREGIDO: La ruta inicial es /inventario
-    refreshListenable: authService,
-    redirect: (context, state) {
-      final isLoggedIn = authService.usuario != null;
-      final isLoggingIn = state.matchedLocation == '/login';
+    initialLocation: '/',
+    refreshListenable: authController,
+    redirect: (BuildContext context, GoRouterState state) {
+      final bool loggedIn = authController.logueado;
+      final String location = state.uri.toString();
 
-      if (!isLoggedIn && !isLoggingIn) return '/login';
-      // CORREGIDO: Redirigir a /inventario en lugar de /home
-      if (isLoggedIn && isLoggingIn) return '/inventario'; 
+      final bool isLoginRoute = location == '/login';
+      final bool isSplash = location == '/';
+
+      if (!loggedIn && !isLoginRoute && !isSplash) {
+        return '/login';
+      }
+
+      if (loggedIn && (isLoginRoute || isSplash)) {
+        return '/app/panel';
+      }
+
       return null;
     },
-    routes: [
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const SplashVista(),
+      ),
       GoRoute(
         path: '/login',
-        name: 'login', // Añadido nombre para claridad
         builder: (context, state) => const LoginVista(),
       ),
-
+      GoRoute(
+        path: '/auth_gate',
+        builder: (context, state) => const AuthGate(),
+      ),
       ShellRoute(
-        navigatorKey: _shellNavigatorKey,
-        builder: (context, state, child) => ScaffoldConNavBar(child: child),
-        routes: [
+        builder: (context, state, child) {
+          final int currentIndex = switch (state.matchedLocation) {
+            var s when s.startsWith('/app/panel') => 0,
+            var s when s.startsWith('/app/inventario') => 1,
+            var s when s.startsWith('/app/historial') => 2,
+            var s when s.startsWith('/app/asistente') => 3,
+            _ => 0,
+          };
+          return MainScaffold(
+            currentIndex: currentIndex,
+            child: child,
+          );
+        },
+        routes: <RouteBase>[
           GoRoute(
-            path: '/catalogo',
-            name: 'catalogo', // Añadido nombre
-            pageBuilder: (context, state) => const NoTransitionPage(child: CatalogoVista()),
+            path: '/app/panel',
+            builder: (context, state) => const PanelVista(),
           ),
           GoRoute(
-            path: '/inventario',
-            name: 'inventario', // Añadido nombre para la ruta principal
-            pageBuilder: (context, state) => const NoTransitionPage(child: InventarioVista()),
+            path: '/app/inventario',
+            builder: (context, state) => const ProductosVista(),
+            routes: [
+              GoRoute(
+                path: 'producto/:id',
+                builder: (context, state) {
+                  final String id = state.pathParameters['id']!;
+                  return ProductoDetalleVista(productoId: id);
+                },
+              ),
+            ],
           ),
           GoRoute(
-            path: '/perfil',
-            name: 'perfil', // Añadido nombre
-            pageBuilder: (context, state) => const NoTransitionPage(child: PerfilVista()),
+            path: '/app/historial',
+            builder: (context, state) => const MovimientosVista(),
+          ),
+          GoRoute(
+            path: '/app/asistente',
+            builder: (context, state) => const AsistenteIAVista(),
           ),
         ],
-      ),
-
-      // Rutas que se muestran por encima del Shell (sin NavBar)
-      GoRoute(
-        path: '/productos/nuevo',
-        name: 'add-producto',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const AddEditProductoVista(),
-      ),
-      GoRoute(
-        path: '/productos/editar/:id',
-        name: 'edit-producto',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) { 
-          return AddEditProductoVista(productoId: state.pathParameters['id']!);
-        },
-      ),
-      GoRoute(
-        path: '/productos/historial/:id',
-        name: 'historial-producto',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
-          return HistorialProductoVista(productoId: state.pathParameters['id']!);
-        },
       ),
     ],
   );

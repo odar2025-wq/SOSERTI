@@ -1,117 +1,109 @@
+import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../modelos/movimiento_historial.dart';
-import '../modelos/producto.dart';
+import 'package:gestion_inventarios_soserti/modelos/movimiento_modelo.dart';
+import 'package:gestion_inventarios_soserti/modelos/producto_modelo.dart';
+
+enum FiltroStock {
+  stockAdecuado,
+  bajoStock,
+  sinStock,
+}
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  late final CollectionReference<Producto> _productosRef;
+  late final CollectionReference<Movimiento> _movimientosRef;
 
-  Stream<List<Producto>> getProductos({Map<String, dynamic>? filtros, String? orderBy, bool? descending}) {
-    Query<Map<String, dynamic>> query = _db.collection('productos');
+  FirestoreService() {
+    _productosRef = _db.collection('productos').withConverter<Producto>(
+          fromFirestore: (snapshot, _) => Producto.fromFirestore(snapshot),
+          toFirestore: (producto, _) => producto.toFirestore(),
+        );
+    _movimientosRef = _db.collection('movimientos').withConverter<Movimiento>(
+          fromFirestore: (snapshot, _) => Movimiento.fromFirestore(snapshot),
+          toFirestore: (movimiento, _) => movimiento.toFirestore(),
+        );
+  }
 
-    if (filtros != null) {
-      filtros.forEach((key, value) {
-        if (value != null && value != '') {
-          switch (key) {
-            case 'nombreProducto':
-              if (value is String) {
-                query = query.where('nombreProducto_lowercase', isGreaterThanOrEqualTo: value.toLowerCase()).where('nombreProducto_lowercase', isLessThanOrEqualTo: '${value.toLowerCase()}\uf8ff');
-              }
-              break;
-            case 'categoria':
-              query = query.where('categoria', isEqualTo: value);
-              break;
-            case 'marca':
-              query = query.where('marca', isEqualTo: value);
-              break;
-          }
-        }
-      });
+  Stream<List<Producto>> getProductosStream({
+    FiltroStock? filtroStock,
+    String? busqueda,
+  }) {
+    Query<Producto> query = _productosRef;
+
+    if (busqueda != null && busqueda.isNotEmpty) {
+        query = query.where(
+            'keywords',
+            arrayContains: busqueda.toLowerCase(),
+        );
     }
 
-    if (orderBy != null) {
-      query = query.orderBy(orderBy, descending: descending ?? false);
-    } else {
-      query = query.orderBy('nombreProducto', descending: false);
+    if (filtroStock != null) {
+      switch (filtroStock) {
+        case FiltroStock.stockAdecuado:
+          query = query.where('existencias', isGreaterThanOrEqualTo: 15);
+          break;
+        case FiltroStock.bajoStock:
+          query = query.where('existencias', isGreaterThan: 0, isLessThan: 15);
+          break;
+        case FiltroStock.sinStock:
+          query = query.where('existencias', isEqualTo: 0);
+          break;
+      }
     }
 
-    return query.snapshots().map((snapshot) => 
-      snapshot.docs.map((doc) => Producto.fromFirestore(doc)).toList()
-    );
-  }
+    query = query.orderBy('nombreProducto');
 
-  Stream<Producto> getProducto(String productoId) {
-    return _db.collection('productos').doc(productoId).snapshots()
-      .map((snapshot) => Producto.fromFirestore(snapshot));
-  }
-
-  Future<void> setProducto(Producto producto) {
-    final options = SetOptions(merge: true); 
-    return _db.collection('productos').doc(producto.id).set(producto.toFirestore(), options);
-  }
-
-  Future<void> deleteProducto(String productoId) {
-    return _db.collection('productos').doc(productoId).delete();
-  }
-
-  Stream<List<MovimientoHistorial>> getHistorialProductoStream(String productoId) {
-    return _db
-        .collection('productos')
-        .doc(productoId)
-        .collection('historial')
-        .orderBy('fechaHora', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => MovimientoHistorial.fromFirestore(doc))
-            .toList());
-  }
-
-  // --- MÉTODO RESTAURADO ---
-  Future<void> addHistorialMovimiento(String productoId, MovimientoHistorial movimiento) {
-    final docRef = _db.collection('productos').doc(productoId).collection('historial').doc(movimiento.id);
-    return docRef.set(movimiento.toFirestore());
-  }
-  // --------------------------
-
-  Future<void> ajustarStock({required String productoId, required String tipoMovimiento, required int cantidad, required String notas, required String idUsuario}) {
-    return _db.runTransaction((transaction) async {
-      final productoRef = _db.collection('productos').doc(productoId);
-      final snapshot = await transaction.get(productoRef);
-
-      if (!snapshot.exists) {
-        throw Exception("El producto ya no existe.");
-      }
-
-      final producto = Producto.fromFirestore(snapshot);
-      int nuevaCantidad;
-      int cantidadCambiada;
-
-      if (tipoMovimiento == 'Entrada') {
-        nuevaCantidad = producto.existencias + cantidad;
-        cantidadCambiada = cantidad;
-      } else if (tipoMovimiento == 'Salida') {
-        if (producto.existencias < cantidad) {
-          throw Exception('Stock insuficiente.');
-        }
-        nuevaCantidad = producto.existencias - cantidad;
-        cantidadCambiada = -cantidad;
-      } else { // Ajuste
-        nuevaCantidad = cantidad;
-        cantidadCambiada = cantidad - producto.existencias;
-      }
-
-      transaction.update(productoRef, {'existencias': nuevaCantidad});
-
-      final historialRef = productoRef.collection('historial').doc();
-      final movimiento = MovimientoHistorial(
-        id: historialRef.id,
-        fechaHora: Timestamp.now(),
-        tipo: tipoMovimiento,
-        cantidadCambiada: cantidadCambiada,
-        nuevaCantidad: nuevaCantidad,
-        notas: notas,
-        idUsuario: idUsuario,
+    return query.snapshots().map((snapshot) {
+      return snapshot.docs.map((doc) => doc.data()).toList();
+    }).handleError((error) {
+      log(
+        '¡Error de Firestore al obtener productos! Esto usualmente indica un índice faltante.',
+        error: error,
+        name: 'FirestoreService',
       );
-      transaction.set(historialRef, movimiento.toFirestore());
+      return <Producto>[];
     });
+  }
+
+  Future<void> addProducto(Producto producto) async {
+    try {
+      await _productosRef.add(producto);
+    } catch (e) {
+      log('Error al añadir producto: ', error: e);
+    }
+  }
+
+  Future<void> updateProducto(Producto producto) async {
+    try {
+      await _productosRef.doc(producto.id).update(producto.toFirestore());
+    } catch (e) {
+      log('Error al actualizar producto: ', error: e);
+    }
+  }
+
+  Future<void> deleteProducto(String id) async {
+    await _productosRef.doc(id).delete();
+  }
+
+  Stream<List<Movimiento>> getMovimientosStream() {
+    return _movimientosRef
+        .orderBy('fecha', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.map((doc) => doc.data()).toList();
+    });
+  }
+
+  Stream<List<Movimiento>> getMovimientosPorProductoStream(String productoId) {
+    return _movimientosRef
+        .where('productoId', isEqualTo: productoId)
+        .orderBy('fecha', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
+  Future<void> addMovimiento(Movimiento movimiento) async {
+    await _movimientosRef.add(movimiento);
   }
 }
