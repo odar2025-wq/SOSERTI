@@ -31,13 +31,6 @@ class FirestoreService {
   }) {
     Query<Producto> query = _productosRef;
 
-    if (busqueda != null && busqueda.isNotEmpty) {
-        query = query.where(
-            'keywords',
-            arrayContains: busqueda.toLowerCase(),
-        );
-    }
-
     if (filtroStock != null) {
       switch (filtroStock) {
         case FiltroStock.stockAdecuado:
@@ -55,10 +48,21 @@ class FirestoreService {
     query = query.orderBy('nombreProducto');
 
     return query.snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) => doc.data()).toList();
+      var productos = snapshot.docs.map((doc) => doc.data()).toList();
+
+      if (busqueda != null && busqueda.isNotEmpty) {
+        final palabrasBusqueda = busqueda.toLowerCase().split(' ').where((p) => p.isNotEmpty).toList();
+        if (palabrasBusqueda.isNotEmpty) {
+          productos = productos.where((producto) {
+            return palabrasBusqueda.every((palabra) => producto.keywords.contains(palabra));
+          }).toList();
+        }
+      }
+      return productos;
+
     }).handleError((error) {
       log(
-        '¡Error de Firestore al obtener productos! Esto usualmente indica un índice faltante.',
+        '¡Error de Firestore al obtener productos!',
         error: error,
         name: 'FirestoreService',
       );

@@ -12,6 +12,7 @@ class Producto {
   final String proveedor;
   final int totalEntradas;
   final int totalSalidas;
+  final List<String> keywords;
 
   Producto({
     this.id,
@@ -25,7 +26,28 @@ class Producto {
     required this.proveedor,
     this.totalEntradas = 0,
     this.totalSalidas = 0,
-  });
+  }) : keywords = _generarKeywords([
+          nombreProducto,
+          sku,
+          descripcion,
+          categoria,
+          proveedor,
+        ]);
+
+  static List<String> _generarKeywords(List<String> campos) {
+    final List<String> keywords = [];
+    for (final campo in campos) {
+      final List<String> palabras = campo.toLowerCase().split(' ');
+      for (final palabra in palabras) {
+        if (palabra.isNotEmpty) {
+          for (int i = 1; i <= palabra.length; i++) {
+            keywords.add(palabra.substring(0, i));
+          }
+        }
+      }
+    }
+    return keywords.toSet().toList();
+  }
 
   Producto copyWith({
     String? id,
@@ -54,7 +76,6 @@ class Producto {
       totalSalidas: totalSalidas ?? this.totalSalidas,
     );
   }
-
 
   factory Producto.fromFirestore(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -85,6 +106,7 @@ class Producto {
       'proveedor': proveedor,
       'totalEntradas': totalEntradas,
       'totalSalidas': totalSalidas,
+      'keywords': keywords,
     };
   }
 }
